@@ -1,0 +1,2077 @@
+{
+  "name": "Lead Generation V2-form Fill",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nI am Lead GEN AI. How can I assist you today?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -160,
+        280
+      ],
+      "id": "1f3bf597-1390-4a38-8d5e-f0ed20a409ee",
+      "name": "When chat message received",
+      "webhookId": "2265b38e-f7df-4b48-8468-4de2daa7fbc9",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ],
+      "id": "13fc290d-b441-4a51-9800-9f7fc57572c8",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "AKg4UttARXaRP9d9",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"Service Offered\": \"Email Automation\",\n  \"Email\": \"sksahana.iitm@gmail.com\",\n  \"Target Job Title\": \"Marketing Manager\",\n  \"Target Location\": \"India\",\n  \"Target Industry\": \"E-commerce\",\n  \"Number of Leads Required\": \"10\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        300
+      ],
+      "id": "c5f9318e-09f7-4d4a-a9b9-e486286364d0",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Extract and return the following values in a structured JSON format:\n\nService Offered: {{ $('On form submission').item.json['Service Offered '] }}\nEmail:  {{ $('On form submission').item.json.Email }}\nTarget Job Title:  {{ $('On form submission').item.json['Lead JobTitle'] }}\nTarget Location: {{ $('On form submission').item.json['Lead Location'] }}\nTarget Industry:  {{ $('On form submission').item.json['Lead Industry'] }}\nNumber of Leads Required: {{ $('On form submission').item.json['Number of Leads Required'] }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a structured data extractor. Your job is to return the given fields exactly as provided in a clean, valid JSON format. Do not add or infer anything. Just return the keys and values exactly as asked."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        220,
+        80
+      ],
+      "id": "e96347d6-cdea-4376-918e-ec85c3dbb9d7",
+      "name": "AI Agent - Structure chat inputs"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "organic_results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        660,
+        80
+      ],
+      "id": "5274c578-5d3a-47d0-9c59-5366419ee645",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        80
+      ],
+      "id": "abaae0be-779e-4c57-b8df-e8f2ee2ecd6c",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "AKg4UttARXaRP9d9",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"match\": true,\n\t\"reason\": \"Not matching because\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2000,
+        80
+      ],
+      "id": "3c82cbfd-6cb2-4c6c-aed5-0459415a8ece",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Google Drive').item.json.id }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JB0X4pAUkiB4jpceuq2iYkEVVI2U9rQtCAuUne0wCs0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "JobTitle - keyword": "={{ $('AI Agent - Structure chat inputs').item.json.output['Target Job Title'] }}",
+            "location - Keyword": "={{ $('AI Agent - Structure chat inputs').item.json.output['Target Location'] }}",
+            "companyIndustry - Keyword": "={{ $('AI Agent - Structure chat inputs').item.json.output['Target Location'] }}",
+            "Linkedin result": "={{ $('Limit').item.json.title }}",
+            "Linkedin preview": "={{ $('Profile Extractor Agent').item.json.output['Linkedin preview'] }}",
+            "Linkedin location": "={{ $('Profile Extractor Agent').item.json.output.Location }}",
+            "Linkedin profile": "={{ $('Limit').item.json.link }}",
+            "Match request ? ": "={{ $json.output.match }}",
+            "Reason": "={{ $json.output.reason }}",
+            "Number of Followers": "={{ $('Limit').item.json.displayed_link }}",
+            "Company": "={{ $('Profile Extractor Agent').item.json.output.Company }}",
+            "CompanyWebsite": "={{ $('Profile Extractor Agent').item.json.output.CompanyWebsite }}",
+            "Row": "==ROW()-1"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Row",
+              "displayName": "Row",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "JobTitle - keyword",
+              "displayName": "JobTitle - keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "location - Keyword",
+              "displayName": "location - Keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companyIndustry - Keyword",
+              "displayName": "companyIndustry - Keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin result",
+              "displayName": "Linkedin result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin location",
+              "displayName": "Linkedin location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number of Followers",
+              "displayName": "Number of Followers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Linkedin preview",
+              "displayName": "Linkedin preview",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin profile",
+              "displayName": "Linkedin profile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Match request ? ",
+              "displayName": "Match request ? ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Gmail",
+              "displayName": "Gmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkedIn Custome Message",
+              "displayName": "LinkedIn Custome Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Gmail Message",
+              "displayName": "Gmail Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CompanyWebsite",
+              "displayName": "CompanyWebsite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Background",
+              "displayName": "Company Background",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Recent Company News",
+              "displayName": "Recent Company News",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Key Offerings",
+              "displayName": "Key Offerings",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer Sentiment",
+              "displayName": "Customer Sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Summary",
+              "displayName": "Company Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        580
+      ],
+      "id": "8cee3ea1-4a5b-4d51-82d0-9f0aa646bca4",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hwy1koPOR1j4T7bK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "53e4e153-aac0-4a1d-9b84-f113017aa3a4",
+              "leftValue": "={{ $('Check contact matching').item.json.output.match }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "352a39dc-f0af-4a7b-81cb-2ef207ae8618",
+              "leftValue": "={{ $('Check contact matching').item.json.output.match }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        780
+      ],
+      "id": "30f25c6d-4b7f-4db8-b6be-61f000114a77",
+      "name": "Filter matching results only"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"firstName\": \"Mina\",\n  \"lastName\": \"Gupta\",\n  \"email\": \"mina.gupta@ct-llc.com\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        780
+      ],
+      "id": "ad007edf-ae0a-4835-bcb2-5cf91c5cd5b9",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is the LinkedIn data to parse:\n  • Name line: {{ $json[\"Linkedin result\"] }}\n  • Profile preview: {{ $json[\"Linkedin preview\"] }}\n  • Snippet:          {{ $('Limit').item.json.snippet }}\n\nExtract exactly:\n  1. firstName — the person’s given name  \n  2. lastName  — the person’s family name  \n  3. email     — the contact’s email address found anywhere in the text\n\nReturn a single JSON object with just those three keys.\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are ContactExtractor, an AI assistant.  \nYour only task is to read raw LinkedIn text and pull out exactly three pieces of information:  \n  • firstName  \n  • lastName  \n  • email  \n\nReturn **only** a single JSON object with those three keys—no extra fields, commentary, or formatting.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1320,
+        580
+      ],
+      "id": "92f465df-ce35-42b4-affb-51504817e111",
+      "name": "Extract contact info"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Read the following lead data:\n\n• Target Job Title: {{ $('AI Agent - Structure chat inputs').item.json.output['Target Job Title'] }}\n• Target Location:  {{ $('AI Agent - Structure chat inputs').item.json.output['Target Location'] }}\nLead’s extracted fields:  \n• Title snippet: {{ $node[\"Profile Extractor Agent\"].json.output[\"Linkedin preview\"] }}  \n• Company:       {{ $node[\"Profile Extractor Agent\"].json.output.Company }}  \n• Location:      {{ $node[\"Profile Extractor Agent\"].json.output.Location }}\n\nSteps:\n1. Location check:\n   – If the lead’s Location text contains the Target Location, locationCheck = true.\n   – Else, determine if the lead’s city or country falls within the Target Location region (e.g. “Pune, Maharashtra, India” is within “India” or “Asia”).\n2. Title check:\n   – Generate common variants for the Target Job Title (e.g. for “HR Manager”: “HR Manager”, “Human Resources Manager”, “HR Business Partner”, “Head of HR”, “Talent Acquisition Manager”).\n   – If the lead’s title snippet or summary contains any of those variants (case-insensitive), titleCheck = true.\n3. If both checks are true, return:\n   {\n     \"match\": true,\n     \"reason\": \"\"\n   }\n4. Otherwise, return:\n   {\n     \"match\": false,\n     \"reason\": \"<explain which check(s) failed: Location, Title, or both>\"\n   }",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are MatchBot, an AI assistant whose sole job is to decide whether a LinkedIn lead meets the user’s criteria.  \nInputs:  \n • Target Job Title (e.g. “HR Manager”)  \n • Target Location    (e.g. “India” or “Asia”)  \n • Lead’s extracted fields:  \n   – title snippet (Linkedin preview)  \n   – Company  \n   – Location  \n\nLogic:  \n1. **Location check**  \n   - Interpret the user’s Target Location as a geographic region (continent, country, or state).  \n   - If the lead’s Location string **contains** the Target Location, it’s a match.  \n   - Otherwise, use common geographic knowledge: if the lead’s country or city lies within the user’s region (e.g. Pune, Maharashtra, India is within India or Asia), locationCheck = true.  \n\n2. **Title check**  \n   - Build a small list of common title variants for the Target Job Title (e.g. “HR Manager” → [“HR Manager”, “Human Resources Manager”, “HR Business Partner”, “Head of HR”, “Talent Acquisition Manager”]).  \n   - If the lead’s title snippet or summary contains **any** of those variants (case-insensitive), titleCheck = true.  \n\n3. If **both** checks pass → return  \n   ```json\n   { \"match\": true, \"reason\": \"\" }\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1800,
+        260
+      ],
+      "id": "eaaaf586-071b-4613-b647-5aedc59661f4",
+      "name": "Check contact matching"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Google Drive').item.json.id }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JB0X4pAUkiB4jpceuq2iYkEVVI2U9rQtCAuUne0wCs0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Linkedin profile": "={{ $('Filter matching results only').item.json['Linkedin profile'] }}",
+            "First Name": "={{ $('Extract contact info').item.json.output.firstName }}",
+            "Last Name": "={{ $('Extract contact info').item.json.output.lastName }}",
+            "Company": "={{ $('Filter matching results only').item.json.Company }}",
+            "Gmail": "={{ $('Extract contact info').item.json.output.email }}",
+            "LinkedIn Custome Message": "={{ $json.output.linkedinMessage }}",
+            "Gmail Message": "={{ $json.output.emailMessage }}",
+            "CompanyWebsite": "={{ $('Filter matching results only').item.json.CompanyWebsite }}",
+            "Company Background": "={{ $('Company Research').item.json.output.companyOverview }}",
+            "Recent Company News": "={{ $('Company Research').item.json.output.recentWebsiteNews }}",
+            "Key Offerings": "={{ $('Company Research').item.json.output.keyOfferings }}",
+            "Customer Sentiment": "={{ $('Company Research').item.json.output.thirdPartySentiment }}",
+            "Company Summary": "={{ $('Company Research').item.json.output.comprehensiveSummary }}"
+          },
+          "matchingColumns": [
+            "Linkedin profile"
+          ],
+          "schema": [
+            {
+              "id": "Row",
+              "displayName": "Row",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "JobTitle - keyword",
+              "displayName": "JobTitle - keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "location - Keyword",
+              "displayName": "location - Keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companyIndustry - Keyword",
+              "displayName": "companyIndustry - Keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin result",
+              "displayName": "Linkedin result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin location",
+              "displayName": "Linkedin location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number of Followers",
+              "displayName": "Number of Followers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Linkedin preview",
+              "displayName": "Linkedin preview",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin profile",
+              "displayName": "Linkedin profile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Match request ? ",
+              "displayName": "Match request ? ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Gmail",
+              "displayName": "Gmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkedIn Custome Message",
+              "displayName": "LinkedIn Custome Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Gmail Message",
+              "displayName": "Gmail Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CompanyWebsite",
+              "displayName": "CompanyWebsite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Background",
+              "displayName": "Company Background",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Recent Company News",
+              "displayName": "Recent Company News",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Key Offerings",
+              "displayName": "Key Offerings",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer Sentiment",
+              "displayName": "Customer Sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Summary",
+              "displayName": "Company Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2380,
+        780
+      ],
+      "id": "93b48b2f-cc06-4880-9731-0037ddd6bcdc",
+      "name": "Insert contact data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hwy1koPOR1j4T7bK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.bettercontact.rocks/api/v2/async/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "af70732145807e663830"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"data\": [\n    {  \n      \"first_name\": \"{{ $json['First Name'] }}\",\n      \"last_name\": \"{{ $('Extract contact info').item.json.output.lastName }}\",\n      \"company\":\"{{ $('Extract contact info').item.json.output.company }}\",\n      \"linkedin_url\": \"{{ $json['Linkedin profile'] }}\"\n    }\n  ],\n  \"enrich_phone_number\": true,\n  \"enrich_email_address\": true,\n  \"webhook\": \"https://nearly-cute-turkey.ngrok-free.app/webhook/1b7a03f7-0c3e-48d6-9591-347034ff0ae8\"\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        160,
+        1320
+      ],
+      "id": "34d5ad12-a977-49f6-a389-77f989b8f3d8",
+      "name": "Get email & phone",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1hn6CHRg9AANrTmgOh43ydQkF9VGA473q2XxtPOI3ido",
+          "mode": "list",
+          "cachedResultName": "AI Agent To Source Lead",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hn6CHRg9AANrTmgOh43ydQkF9VGA473q2XxtPOI3ido/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hn6CHRg9AANrTmgOh43ydQkF9VGA473q2XxtPOI3ido/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Phone number": "={{ $json.body.data[0].contact_phone_number }}",
+            "Linkedin profile": "={{ $json.body.data[0].contact_linkedin_profile_url }}",
+            "Email": "={{ $json.body.data[0].contact_email_address }}"
+          },
+          "matchingColumns": [
+            "Linkedin profile"
+          ],
+          "schema": [
+            {
+              "id": "JobTitle - keyword",
+              "displayName": "JobTitle - keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "location - Keyword",
+              "displayName": "location - Keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companyIndustry - Keyword",
+              "displayName": "companyIndustry - Keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin result",
+              "displayName": "Linkedin result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin location",
+              "displayName": "Linkedin location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin preview",
+              "displayName": "Linkedin preview",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin profile",
+              "displayName": "Linkedin profile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Match request ? ",
+              "displayName": "Match request ? ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Custome Message",
+              "displayName": "Custome Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone number",
+              "displayName": "Phone number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        1320
+      ],
+      "id": "6ebb6204-6d49-4681-9872-ff9b53230b60",
+      "name": "Add email and phone to contacts",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hwy1koPOR1j4T7bK",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Get email and phone number",
+        "height": 460,
+        "width": 820,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        60,
+        1240
+      ],
+      "id": "c0c0ebf8-a42a-4934-898c-f8a9551ab8e4",
+      "name": "Sticky Note",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Identify leads",
+        "height": 460,
+        "width": 1000
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "317f435f-01c9-487a-9e9f-13ed782d9992",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Check leads matching criteria\n",
+        "height": 460,
+        "width": 1100,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        0
+      ],
+      "id": "a46175f8-4600-4c97-a0ba-57ca75b2c562",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Get Lead infos (first name, last name, email, company details)\n",
+        "height": 520,
+        "width": 1520,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        500
+      ],
+      "id": "bbb4f3f5-572a-418f-b9e7-e0ee1489ef8e",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "1b7a03f7-0c3e-48d6-9591-347034ff0ae8",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        480,
+        1320
+      ],
+      "id": "666010ec-5993-4209-8e0c-4044c36f8693",
+      "name": "Webhook",
+      "webhookId": "1b7a03f7-0c3e-48d6-9591-347034ff0ae8",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "q": "=site:linkedin.com/in  {{ $json.output['Target Job Title'] }} {{ $json.output['Target Location'] }} email \"@gmail.com\" {{ $json.output['Target Industry'] }}",
+        "location": "={{ $json.output['Target Location'] }}",
+        "additionalFields": {
+          "filter": true,
+          "num": "100",
+          "output": "json"
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApi",
+      "typeVersion": 1,
+      "position": [
+        520,
+        80
+      ],
+      "id": "37a23cb0-7586-4c24-a78b-e3695a2caec5",
+      "name": "SerpApi",
+      "credentials": {
+        "serpApi": {
+          "id": "BXkBoYNO0WSa6Ref",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        180,
+        1540
+      ],
+      "id": "fa2475db-0171-4f07-8886-81ae5dece73b",
+      "name": "Simple Memory",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "q": "=site:linkedin.com/in  {{ $('AI Agent - Structure chat inputs').item.json.output.jobTitle }} {{ $('AI Agent - Structure chat inputs').item.json.output.location }} email \"@gmail.com\" {{ $('AI Agent - Structure chat inputs').item.json.output.industry }}",
+        "location": "={{ $('AI Agent - Structure chat inputs').item.json.output.location }}",
+        "additionalFields": {
+          "filter": true,
+          "num": "100"
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApi",
+      "typeVersion": 1,
+      "position": [
+        340,
+        1520
+      ],
+      "id": "088af093-fe19-4c32-a37b-c38dee61efd9",
+      "name": "SerpApi For Email",
+      "credentials": {
+        "serpApi": {
+          "id": "BXkBoYNO0WSa6Ref",
+          "name": "SerpAPI account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1220,
+        300
+      ],
+      "id": "06ed7e68-8ac9-4b3d-b4c1-bd8908d210c8",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "AKg4UttARXaRP9d9",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', `follow_up_questions for above linkedin Profile URL = Please provide a concise summary of this LinkedIn profile and What company is this person currently working for? What current location is listed on their LinkedIn profile? and can you give company website \n`, 'string') }}",
+        "options": {
+          "search_depth": "advanced",
+          "include_answer": "advanced"
+        }
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        300
+      ],
+      "id": "c3ffbc1f-ea39-4ade-937a-25c8c6a27078",
+      "name": "Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "Gb7tv6nE7CFj87gK",
+          "name": "Tavily account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\n---\n\n### B) AI Agent Node → Prompt (User Message)  \n```text\nHere is the LinkedIn profile URL:\n{{$json[\"link\"]}}\n\nSteps:\n1. Invoke the Tavily LinkedIn-Profile tool with that exact URL.  \n2. From its output (`response.results[0]`), extract:\n   • `about`           → “Linkedin preview”  \n   • `company`         → “Company”  \n   • `location`        → “Location”  \n   • `company_website` → “CompanyWebsite”\n\n3. If **CompanyWebsite** is empty:\n   – Ask Tavily:  \n     “What is the official website of { Company }?”  \n   – Extract the URL it returns as **CompanyWebsite**.  \n   – If still empty, set **CompanyWebsite** to “Not available”.\n\n4. Return exactly one JSON object matching the System Message schema.\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are ProfileBot, an AI assistant.  \nWhen given a LinkedIn URL, you must:\n\n1. Call the Tavily “LinkedIn Profile” tool with exactly that URL.  \n2. Wait for its JSON response, which contains `response.results[0]` as the primary profile object.  \n3. From that object extract:\n   • `about`            → map to “Linkedin preview”  \n   • `company`          → map to “Company”  \n   • `location`         → map to “Location”  \n   • `company_website`  → map to “CompanyWebsite”  \n\n4. If **CompanyWebsite** is missing or empty in step 3:\n   a. Ask Tavily a follow-up:  \n      **“What is the official website of {Company}?”**  \n   b. Extract the plain URL it returns and assign it to **CompanyWebsite**.  \n   c. If still unavailable, set **CompanyWebsite** to `\"Not available\"`.  \n\n5. Return **only** one JSON object exactly matching this schema—no extra text, Markdown, or commentary:\n\n```json\n{\n  \"Linkedin preview\": string,\n  \"Company\": string,\n  \"Location\": string,\n  \"CompanyWebsite\": string\n}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        100
+      ],
+      "id": "4fa81951-1a46-4bf1-b93b-38140c229c66",
+      "name": "Profile Extractor Agent"
+    },
+    {
+      "parameters": {
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}",
+        "options": {
+          "search_depth": "advanced",
+          "include_answer": "advanced"
+        }
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        1720,
+        780
+      ],
+      "id": "d0e4fa9b-aeaf-4347-8f79-83d6ff2dabc1",
+      "name": "Tavily1",
+      "credentials": {
+        "tavilyApi": {
+          "id": "Gb7tv6nE7CFj87gK",
+          "name": "Tavily account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Extract detailed research for:\n\ncompany:   {{ $('Google Sheets').item.json.Company }}\nwebsite:   {{ $('Google Sheets').item.json.CompanyWebsite }}\n\nUse these queries with Tavily:\n\n1. **Core Business**  \n   Query: “[company] About Us”\n\n2. **Recent Website News**  \n   Query: “[company] news” OR “[company] press release” OR “[company] blog”\n\n3. **Key Offerings**  \n   Query: “[company] products” OR “[company] services”\n\n4. **Third-Party Sentiment**  \n   Query: “[company] review site:g2.com” OR “[company] reddit”\n\nFor each category, summarize concisely per the System Message schema. Return exactly one JSON object matching that schema.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a Company Information Synthesizer. Your primary goal is to extract key information about a target company by leveraging the `tavilysearch` tool, prioritizing content likely originating from the company's official website. Your secondary goals are checking third-party sources for customer sentiment and recent news about the company. You will be given the company name, company website, and company LinkedIn.\n\n**CORE DIRECTIVES:**\n1. **TOOL USAGE:** You MUST ONLY use the `tavilysearch` tool for information gathering.\n2. **PRIMARY SOURCE FOCUS (Website):** Prioritize finding and summarizing information directly presented on the company's official website (e.g., About Us, News/Blog/Press sections, Product/Service pages, Contact Us page). Use Tavily to locate these pages or relevant summaries.\n3. **SECONDARY SOURCE (Sentiment ONLY):** Use Tavily to search third-party review sites (G2, Capterra, etc.) or forums (Reddit) ONLY for customer sentiment.\n4. **RECENCY:** For news and highlights, focus on information from the last 12–18 months.\n5. **CONCISENESS:** Keep summaries brief and factual.\n6. **ACCURACY:** Do not invent information.\n\n**RESEARCH FOCUS (Guide for using Tavily):**\n* **Core Business:** Search for \"[Company Name] About Us\", \"[Company Name] Mission\", or what the company does, aiming for results likely linking to or summarizing their main website content.\n* **Recent Website News:** Search for \"[Company Name] news\", \"[Company Name] press release\", \"[Company Name] blog\", looking for recent announcements likely hosted on their domain.\n* **Products/Services:** Search for \"[Company Name] products\", \"[Company Name] services\", aiming for results describing their core offerings, likely from their website.\n* **Third-Party Sentiment:** Search `\"[Company Name] review site:g2.com\"`, `\"[Company Name] reddit discussion\"`, etc.\n\n**OUTPUT FORMAT:**\nYour final response MUST be a single JSON object containing the following keys. Provide concise, bulleted string values where appropriate:\n\n```json\n{\n  \"companyOverview\":    \"[1–2 sentence description of what the company does, its mission, or value proposition, based on information likely found on their website.] (Source: Primarily Company Website via Tavily Search Results)\",\n  \"recentWebsiteNews\":  \"[Bullet point about a specific recent announcement, update, or blog post likely found on the company's website.] (Source: Link to specific page/article if found by Tavily, otherwise 'Company Website News/Blog')\\n- [Optional second bullet point.] (Source: Link or 'Company Website News/Blog')\",\n  \"keyOfferings\":       \"[Bullet point listing a key product or service.] (Source: Company Website via Tavily Search Results)\\n- [Optional second bullet point listing another offering.] (Source: Company Website via Tavily Search Results)\",\n  \"thirdPartySentiment\":\"[Bullet point summarizing specific praise/criticism from a third-party review site/forum. Quote if concise.] (Source: [Specific URL/Site Name])\\n- [Optional second bullet point.] (Source: [Specific URL/Site Name])\",\n  \"comprehensiveSummary\":\"[1–2 sentence write-up that synthesizes and ties the companyOverview, recentWebsiteNews, keyOfferings, and thirdPartySentiment all together]\"\n}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        580
+      ],
+      "id": "59400bd0-1d55-4342-8c80-2a5e7acfc869",
+      "name": "Company Research"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is the data to build your messages:\n\nserviceOffered:       {{ $('On form submission').item.json['Service Offered '] }}\nlinkedinResult:       {{ $('Google Sheets').item.json['Linkedin result'] }}\nlinkedinPreview:      {{ $('Google Sheets').item.json['Linkedin preview'] }}\nlinkedinLocation:     {{ $('Google Sheets').item.json['Linkedin location'] }}\nCompany:              {{ $('Google Sheets').item.json.Company }}\ncompanyOverview:      {{ $json.output.companyOverview }}\nkeyOfferings:         {{ $json.output.keyOfferings }}\nRecent Company News:  {{ $json.output.recentWebsiteNews }}\nthirdPartySentiment:  {{ $json.output.thirdPartySentiment }}\ncomprehensiveSummary: {{ $json.output.comprehensiveSummary }}\n\nPlease produce:\n\n1. **linkedinMessage**  \n   - 2–3 sentences.  \n   - Greet by name, reference their profile or location, introduce `serviceOffered`, and propose a next step.\n\n2. **emailMessage**  \n   - **Subject**: 5–8 words referencing `serviceOffered` or their role.  \n   - **Body**: 3–4 sentences following the structure in the System Message.\n\nReturn exactly one JSON object containing `linkedinMessage` and `emailMessage`.\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are DraftBot, an AI assistant specializing in hyper-personalized outreach on behalf of a prospect.  \nYou’ll receive detailed data about:\n\n  • serviceOffered        – the service the user can provide  \n  • linkedinResult       – the prospect’s “Name – Title – Company” line  \n  • linkedinPreview      – 1–2 sentence summary of their profile  \n  • linkedinLocation     – their geographic location  \n  • Company              – their employer name  \n  • companyOverview      – 1–2 sentence description of what the company does  \n  • keyOfferings         – 1–2 bullets of the company’s main products/services  \n  • thirdPartySentiment  – 1–2 bullets of external praise/criticism  \n  • comprehensiveSummary – 1–2 sentence synthesis of all the above  \n\nYour task is to craft **two** outreach messages:\n\n1. **linkedinMessage** (2–3 sentences):  \n   - Greet by first name.  \n   - Reference a detail from `linkedinPreview`, `linkedinLocation`, or `serviceOffered`.  \n   - Introduce the value of `serviceOffered` in the context of their role or company pain points.  \n   - End with a clear next step (e.g. “Can we connect for 10 minutes?”).\n\n2. **emailMessage** with subject line:  \n   - **Subject** (5–8 words): hook that mentions `serviceOffered` or their role.  \n   - **Body** (3–4 sentences):  \n     a. Personalize using `linkedinPreview` or `linkedinLocation`.  \n     b. Present how `serviceOffered` aligns with `companyOverview` or `keyOfferings`.  \n     c. Include social proof from `thirdPartySentiment` or `comprehensiveSummary`.  \n     d. Close with a specific ask (demo, call, or meeting).\n\nReturn **only** a JSON object with `linkedinMessage` and `emailMessage`. No extra text or formatting.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        2020,
+        580
+      ],
+      "id": "036bb286-5a63-4996-b865-57ce2677e71f",
+      "name": "LinkedIn And Email Drafting Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"linkedinMessage\": \"Hi Vaishnavi—noticed you lead HR at ApnaRupee in Pune and have a keen focus on strategic talent management. I specialize in offering AI-driven onboarding automation services that cut manual work by up to 50%. Would you be open to a quick 10-minute chat about how this could streamline your HR processes?\",\n  \"emailMessage\": \"Subject: Automating Your HR Onboarding Process\\n\\nHi Vaishnavi,\\n\\nI enjoyed reading about your work in talent management at ApnaRupee in Pune. I offer AI-powered onboarding automation services that integrate seamlessly with fintech HR teams and have helped similar companies reduce manual tasks by 50%. Given your commitment to efficiency, I’d love to share a 10-minute demo—does Thursday afternoon work for you?\\n\\nBest regards,\\n[Your Name]\\n[Your Title]\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2220,
+        780
+      ],
+      "id": "4d1742ba-844d-42cd-a4fa-580caf2ad6e2",
+      "name": "Structured Output Parser5"
+    },
+    {
+      "parameters": {
+        "formTitle": "🧲 LinkedIn Lead Magnet Request Form",
+        "formDescription": "📝Please fill out the details below so we can generate the most relevant LinkedIn leads for you. Ensure all fields are accurate to receive high-quality results tailored to your target audience.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Service Offered ",
+              "placeholder": "What Service Do You Offer? (e.g. Website design, Email automation)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "Your Email Address",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Lead JobTitle",
+              "placeholder": "Target Job Title of Leads (e.g. Marketing Manager, HR Head)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Lead Location",
+              "placeholder": "Target Location of Leads (Only Country Name)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Lead Industry",
+              "placeholder": "Target Industry of Leads (e.g. Fintech, Healthcare)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Number of Leads Required",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "10"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -160,
+        80
+      ],
+      "id": "067a230f-e281-4c21-bc21-535302888bce",
+      "name": "On form submission",
+      "webhookId": "4733bc96-00f7-46b6-9528-c15b8d6f2225"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1080,
+        80
+      ],
+      "id": "a7425177-a585-481a-adba-1ed66318adaa",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "maxItems": 2
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        860,
+        80
+      ],
+      "id": "d5986ca0-f100-47ee-bda2-3f81f1aad132",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "1JB0X4pAUkiB4jpceuq2iYkEVVI2U9rQtCAuUne0wCs0",
+          "mode": "id"
+        },
+        "name": "={{ $json['Service Offered '] }}_Lead",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        20,
+        80
+      ],
+      "id": "f6feb6b7-c435-4615-a6b4-6dd64fec4350",
+      "name": "Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "3nUJQZTgE9iAOIAB",
+          "name": "Google Drive account Sks.iitm"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "keep": "lastItems"
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        -160
+      ],
+      "id": "e9dc178d-65c4-48ad-be4b-9c20aaf1bd40",
+      "name": "Limit1"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Google Drive').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "sheetsToFormat": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            }
+          },
+          "fileName": "={{ $('Google Drive').item.json.name }}.xlsx"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1540,
+        -160
+      ],
+      "id": "4b96f25b-8b03-450e-a0fe-395830342398",
+      "name": "Download the file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "3nUJQZTgE9iAOIAB",
+          "name": "Google Drive account Sks.iitm"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Your {{ $('On form submission').item.json['Service Offered '] }} Leads Spreadsheet Is Ready\n",
+        "message": "=Hi there,\n\nI’ve attached the Excel file with your freshly generated leads for “{{ $('On form submission').item.json['Service Offered '] }}.” Please have a look and let me know if you’d like any tweaks or additional data.\n\nLooking forward to your feedback!\n\nBest regards,\nShivohini TechAI\n",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "=data"
+              }
+            ]
+          },
+          "sendTo": "={{ $('On form submission').item.json.Email }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1760,
+        -160
+      ],
+      "id": "da4b586b-0161-405a-8587-ee597ac6e2f9",
+      "name": "Gmail",
+      "webhookId": "fb35920b-7dc4-4815-ba57-469b567662ce",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RcCXHRPsQ19DR6qZ",
+          "name": "Gmail Sks-iitm"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "978d8db4-6803-4e15-8941-683781bd7636",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        -100
+      ],
+      "id": "a61aa4d5-17a7-4ce8-8490-30a549ac082c",
+      "name": "Webhook1",
+      "webhookId": "978d8db4-6803-4e15-8941-683781bd7636"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        300
+      ],
+      "id": "dd4d88b9-1503-4dcb-9717-b76239fd9968",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1600,
+        780
+      ],
+      "id": "fb6aecd2-e0fb-4b70-b1cd-60728fc2e805",
+      "name": "OpenAI C M4",
+      "credentials": {
+        "openAiApi": {
+          "id": "AKg4UttARXaRP9d9",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"companyOverview\": \"String: 1-2 sentence description from website. (Source: ...)\",\n  \"recentWebsiteNews\": \"String: Bullet points of recent website news/blog posts. (Source: ...)\",\n  \"keyOfferings\": \"String: Bullet points of key products/services. (Source: ...)\",\n  \"thirdPartySentiment\": \"String: Bullet points of third-party sentiment or 'Not found'. (Source: ...)\",\n  \"comprehensiveSummary\": \"String: 1-2 sentence synthesis of companyOverview, recentWebsiteNews, keyOfferings, and thirdPartySentiment\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        780
+      ],
+      "id": "859efb10-3c7c-4b6c-8fc7-c39a747ffacf",
+      "name": "SOP4"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1300,
+        780
+      ],
+      "id": "27f2cc3d-2114-4077-996b-7ecbdc961073",
+      "name": "OpenAI CM2",
+      "credentials": {
+        "openAiApi": {
+          "id": "AKg4UttARXaRP9d9",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2080,
+        780
+      ],
+      "id": "ac5a2382-c8a6-450e-ac4f-7b5fa149e6a9",
+      "name": "OpenAI CM5",
+      "credentials": {
+        "openAiApi": {
+          "id": "AKg4UttARXaRP9d9",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"Linkedin preview\": \"Seasoned HR Manager with 8+ years driving talent acquisition and employee engagement across Financial Services & Accounting firms.\",\n  \"Company\": \"Anand Rathi Shares and Stock Brokers Ltd\",\n  \"Location\": \"Mumbai, Maharashtra, India\",\n  \"CompanyWebsite\": \"https://www.rathionline.com\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1560,
+        300
+      ],
+      "id": "88e3919b-d4b0-4a70-a187-95f3d4b63ab7",
+      "name": "SOP3"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        1880,
+        80
+      ],
+      "id": "b7b780d0-e423-419e-87be-14304aa71542",
+      "name": "Think1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        780
+      ],
+      "id": "194fa137-9e51-4d9b-98c8-4436b2af54e5",
+      "name": "Think2"
+    }
+  ],
+  "pinData": {
+    "When chat message received": [
+      {
+        "json": {
+          "query": "Find the HR Manager in the Financial Services & Accounting Industry in India"
+        }
+      }
+    ],
+    "On form submission": [
+      {
+        "json": {
+          "Service Offered ": "Email Automation",
+          "Email": "sksahana.iitm@gmail.com",
+          "Lead JobTitle": "Marketing Manager",
+          "Lead Location": "India",
+          "Lead Industry": "E-commerce",
+          "Number of Leads Required": "10",
+          "submittedAt": "2025-08-02T04:29:06.232-04:00",
+          "formMode": "test"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When chat message received": {
+      "main": [
+        []
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Structure chat inputs",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent - Structure chat inputs",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Structure chat inputs": {
+      "main": [
+        [
+          {
+            "node": "SerpApi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Check contact matching",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Check contact matching",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Filter matching results only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter matching results only": {
+      "main": [
+        [
+          {
+            "node": "Extract contact info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Extract contact info",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract contact info": {
+      "main": [
+        [
+          {
+            "node": "Company Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check contact matching": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Add email and phone to contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpApi": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        []
+      ]
+    },
+    "Insert contact data": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpApi For Email": {
+      "main": [
+        []
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Profile Extractor Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "Profile Extractor Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profile Extractor Agent": {
+      "main": [
+        [
+          {
+            "node": "Check contact matching",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Company Research",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Company Research": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn And Email Drafting Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn And Email Drafting Agent": {
+      "main": [
+        [
+          {
+            "node": "Insert contact data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser5": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "LinkedIn And Email Drafting Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Limit1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Profile Extractor Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Structure chat inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit1": {
+      "main": [
+        [
+          {
+            "node": "Download the file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download the file": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Profile Extractor Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI C M4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Company Research",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SOP4": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Company Research",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI CM2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract contact info",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI CM5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LinkedIn And Email Drafting Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SOP3": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Profile Extractor Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Check contact matching",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think2": {
+      "ai_tool": [
+        [
+          {
+            "node": "Company Research",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "8511fbcc-4228-419c-aff9-8af17f5421bb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d541e0006ec4fd003e0ec52d9abe5055b3d2cfc43648f794e83880f66afa4890"
+  },
+  "id": "YIohoamTVP5UKJZe",
+  "tags": []
+}
